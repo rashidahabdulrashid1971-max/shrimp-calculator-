@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shrimp Calculator / Kalkulator Udang</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean: #0a2540;
+    --teal: #00b4d8;
+    --aqua: #48cae4;
+    --seafoam: #90e0ef;
+    --coral: #ff6b6b;
+    --sand: #ffd166;
+    --white: #f0faff;
+    --panel: rgba(255,255,255,0.06);
+    --border: rgba(72,202,228,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--ocean);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated ocean background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,180,216,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(72,202,228,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(0,70,120,0.4) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bubbles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -20px;
+    background: rgba(72,202,228,0.15);
+    border: 1px solid rgba(72,202,228,0.3);
+    border-radius: 50%;
+    animation: rise linear infinite;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.8; }
+    100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+  }
+
+  .shrimp-icon {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: bob 3s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--aqua), var(--seafoam));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: rgba(144,224,239,0.6);
+    margin-top: 0.4rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Language Toggle */
+  .lang-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .lang-btn {
+    padding: 0.4rem 1.2rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--seafoam);
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.25s;
+    letter-spacing: 0.05em;
+  }
+
+  .lang-btn.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--ocean);
+  }
+
+  .lang-btn:hover:not(.active) {
+    border-color: var(--teal);
+    color: var(--white);
+  }
+
+  /* Tab Navigation */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.4rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(10px);
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.7rem 0.5rem;
+    text-align: center;
+    border: none;
+    background: transparent;
+    color: rgba(144,224,239,0.6);
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.25s;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, var(--teal), #0077a8);
+    color: var(--white);
+    box-shadow: 0 4px 20px rgba(0,180,216,0.4);
+  }
+
+  .tab:hover:not(.active) { color: var(--white); background: rgba(255,255,255,0.05); }
+
+  /* Card */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.8rem;
+    backdrop-filter: blur(10px);
+    margin-bottom: 1.2rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--teal);
+    margin-bottom: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 20px;
+    height: 2px;
+    background: var(--teal);
+    display: inline-block;
+  }
+
+  /* Form Elements */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  @media (max-width: 520px) {
+    .form-row, .form-row.triple { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  label {
+    font-size: 0.78rem;
+    color: rgba(144,224,239,0.75);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  input, select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(0,180,216,0.15);
+  }
+
+  input::placeholder { color: rgba(144,224,239,0.3); }
+
+  select option { background: #0a2540; }
+
+  .unit-label {
+    font-size: 0.72rem;
+    color: rgba(144,224,239,0.4);
+    margin-top: 0.2rem;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 0.8rem 2rem;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), #006494);
+    color: var(--white);
+    width: 100%;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 20px rgba(0,180,216,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,180,216,0.5);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-reset {
+    background: transparent;
+    border: 1px solid rgba(255,107,107,0.4);
+    color: var(--coral);
+    font-size: 0.8rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+    float: right;
+  }
+
+  .btn-reset:hover { background: rgba(255,107,107,0.1); }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .results.show { display: block; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .result-item {
+    background: rgba(0,180,216,0.08);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 14px;
+    padding: 1.1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--seafoam));
+  }
+
+  .result-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(144,224,239,0.6);
+    margin-bottom: 0.4rem;
+  }
+
+  .result-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--seafoam);
+    line-height: 1;
+  }
+
+  .result-unit {
+    font-size: 0.72rem;
+    color: rgba(144,224,239,0.4);
+    margin-top: 0.25rem;
+  }
+
+  .result-highlight {
+    background: rgba(255,209,102,0.1);
+    border-color: rgba(255,209,102,0.3);
+  }
+
+  .result-highlight::before {
+    background: linear-gradient(90deg, var(--sand), #ffb700);
+  }
+
+  .result-highlight .result-value { color: var(--sand); }
+
+  /* Alert / Info box */
+  .info-box {
+    background: rgba(0,180,216,0.07);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-left: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.82rem;
+    color: rgba(144,224,239,0.8);
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  .panel-section { display: none; }
+  .panel-section.active { display: block; }
+
+  /* Table */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    color: var(--teal);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid rgba(72,202,228,0.08);
+    color: rgba(240,250,255,0.85);
+  }
+
+  .data-table tr:hover td { background: rgba(72,202,228,0.05); }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .badge-good { background: rgba(0,220,150,0.15); color: #00dc96; }
+  .badge-warn { background: rgba(255,209,102,0.15); color: var(--sand); }
+  .badge-bad  { background: rgba(255,107,107,0.15); color: var(--coral); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.2rem 0;
+  }
+
+  /* Slider */
+  input[type="range"] {
+    -webkit-appearance: none;
+    padding: 0;
+    height: 6px;
+    background: rgba(72,202,228,0.2);
+    border-radius: 3px;
+    border: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--teal);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(0,180,216,0.6);
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: rgba(144,224,239,0.4);
+    margin-top: 0.2rem;
+  }
+
+  .density-display {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--aqua);
+    margin-bottom: 0.5rem;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem 0 0;
+    font-size: 0.75rem;
+    color: rgba(144,224,239,0.3);
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<!-- Bubbles -->
+<div class="bubbles" id="bubbles"></div>
+
+<div class="container">
+  <header>
+    <span class="shrimp-icon">🦐</span>
+    <h1 id="mainTitle">Shrimp Calculator</h1>
+    <p class="subtitle" id="mainSubtitle">Aquaculture & Farm Management Tool</p>
+  </header>
+
+  <!-- Language Toggle -->
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')">🇬🇧 English</button>
+    <button class="lang-btn" onclick="setLang('ms')">🇲🇾 Bahasa Melayu</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('stock')" id="tab-stock">🐠 Stocking</button>
+    <button class="tab" onclick="setTab('feed')" id="tab-feed">🌾 Feed</button>
+    <button class="tab" onclick="setTab('water')" id="tab-water">💧 Water</button>
+    <button class="tab" onclick="setTab('harvest')" id="tab-harvest">⚖️ Harvest</button>
+    <button class="tab" onclick="setTab('profit')" id="tab-profit">💰 Profit</button>
+    <button class="tab" onclick="setTab('record')" id="tab-record">📋 Records</button>
+  </div>
+
+  <!-- ===== STOCKING CALCULATOR ===== -->
+  <div class="panel-section active" id="panel-stock">
+    <div class="card">
+      <div class="card-title" id="lbl-stock-title">Stocking Density Calculator</div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-pond-area">Pond Area</label>
+          <input type="number" id="pondArea" placeholder="e.g. 1000" min="0">
+          <div class="unit-label" id="lbl-area-unit">m² (square meters)</div>
+        </div>
+        <div class="field">
+          <label id="lbl-density">Stocking Density</label>
+          <div class="density-display" id="densityDisplay">60 /m²</div>
+          <input type="range" id="densityRange" min="10" max="200" value="60" oninput="updateDensityDisplay()">
+          <div class="range-labels">
+            <span>10</span><span id="lbl-density-range-mid">100</span><span>200</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-survival">Expected Survival Rate (%)</label>
+          <input type="number" id="survivalRate" placeholder="e.g. 80" min="1" max="100" value="80">
+        </div>
+        <div class="field">
+          <label id="lbl-cycle-days">Culture Duration (days)</label>
+          <input type="number" id="cycleDays" placeholder="e.g. 120" min="1" value="120">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcStock()" id="btn-calc-stock">Calculate Stocking / Kira Penebaran</button>
+    </div>
+
+    <div class="results" id="stock-results">
+      <div class="card">
+        <div class="card-title" id="lbl-stock-results">Stocking Results</div>
+        <div class="result-grid">
+          <div class="result-item result-highlight">
+            <div class="result-label" id="rl-total-seed">Total Seed</div>
+            <div class="result-value" id="rv-total-seed">—</div>
+            <div class="result-unit" id="ru-total-seed">postlarvae (PL)</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-expected-harvest">Expected Harvest</div>
+            <div class="result-value" id="rv-expected-harvest">—</div>
+            <div class="result-unit" id="ru-expected-harvest">animals</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-density-class">Density Class</div>
+            <div class="result-value" id="rv-density-class" style="font-size:1rem;">—</div>
+            <div class="result-unit" id="ru-density-class">category</div>
+          </div>
+        </div>
+        <div class="info-box" id="stock-advice">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FEED CALCULATOR ===== -->
+  <div class="panel-section" id="panel-feed">
+    <div class="card">
+      <div class="card-title" id="lbl-feed-title">Daily Feed Requirement</div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-shrimp-count">Number of Shrimp</label>
+          <input type="number" id="shrimpCount" placeholder="e.g. 100000" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-avg-weight">Average Body Weight</label>
+          <input type="number" id="avgWeight" placeholder="e.g. 5" min="0" step="0.1">
+          <div class="unit-label">grams (g)</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-fcr">Feed Conversion Ratio (FCR)</label>
+          <input type="number" id="fcr" placeholder="e.g. 1.5" step="0.1" value="1.5" min="0.5">
+        </div>
+        <div class="field">
+          <label id="lbl-feeding-rate">Feeding Rate (%BW/day)</label>
+          <input type="number" id="feedingRate" placeholder="e.g. 5" step="0.5" value="5" min="1" max="15">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-feed-price">Feed Price (per kg)</label>
+          <input type="number" id="feedPrice" placeholder="e.g. 3.50" step="0.01" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-culture-days">Days in Culture</label>
+          <input type="number" id="cultureDays" placeholder="e.g. 60" min="1" value="60">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcFeed()" id="btn-calc-feed">Calculate Feed / Kira Pakan</button>
+    </div>
+
+    <div class="results" id="feed-results">
+      <div class="card">
+        <div class="card-title" id="lbl-feed-results">Feed Results</div>
+        <div class="result-grid">
+          <div class="result-item result-highlight">
+            <div class="result-label" id="rl-daily-feed">Daily Feed</div>
+            <div class="result-value" id="rv-daily-feed">—</div>
+            <div class="result-unit">kg/day</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-total-feed">Total Feed Needed</div>
+            <div class="result-value" id="rv-total-feed">—</div>
+            <div class="result-unit">kg</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-feed-cost">Total Feed Cost</div>
+            <div class="result-value" id="rv-feed-cost">—</div>
+            <div class="result-unit" id="ru-feed-cost">RM / MYR</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" id="lbl-feed-schedule">Recommended Feeding Schedule</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th id="th-week">Week</th>
+              <th id="th-abw">ABW (g)</th>
+              <th id="th-feed-rate">Feed Rate</th>
+              <th id="th-daily-kg">Daily (kg)</th>
+            </tr>
+          </thead>
+          <tbody id="feed-schedule-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WATER QUALITY CALCULATOR ===== -->
+  <div class="panel-section" id="panel-water">
+    <div class="card">
+      <div class="card-title" id="lbl-water-title">Water Quality Checker</div>
+      <div class="form-row triple">
+        <div class="field">
+          <label id="lbl-do">Dissolved Oxygen (DO)</label>
+          <input type="number" id="doVal" placeholder="e.g. 6" step="0.1" min="0">
+          <div class="unit-label">mg/L</div>
+        </div>
+        <div class="field">
+          <label>pH</label>
+          <input type="number" id="phVal" placeholder="e.g. 7.5" step="0.1" min="0" max="14">
+        </div>
+        <div class="field">
+          <label id="lbl-salinity">Salinity</label>
+          <input type="number" id="salinityVal" placeholder="e.g. 15" step="0.5" min="0">
+          <div class="unit-label">ppt</div>
+        </div>
+      </div>
+      <div class="form-row triple">
+        <div class="field">
+          <label id="lbl-temp">Temperature</label>
+          <input type="number" id="tempVal" placeholder="e.g. 28" step="0.5" min="0">
+          <div class="unit-label">°C</div>
+        </div>
+        <div class="field">
+          <label>Ammonia (NH₃)</label>
+          <input type="number" id="ammoniaVal" placeholder="e.g. 0.1" step="0.01" min="0">
+          <div class="unit-label">mg/L</div>
+        </div>
+        <div class="field">
+          <label>Nitrite (NO₂⁻)</label>
+          <input type="number" id="nitriteVal" placeholder="e.g. 0.05" step="0.01" min="0">
+          <div class="unit-label">mg/L</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcWater()" id="btn-calc-water">Check Quality / Semak Kualiti</button>
+    </div>
+
+    <div class="results" id="water-results">
+      <div class="card">
+        <div class="card-title" id="lbl-water-results">Water Quality Status</div>
+        <table class="data-table" id="water-table">
+          <thead>
+            <tr>
+              <th id="th-param">Parameter</th>
+              <th id="th-value">Your Value</th>
+              <th id="th-optimal">Optimal Range</th>
+              <th id="th-status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="water-table-body"></tbody>
+        </table>
+        <div class="info-box" id="water-advice" style="margin-top:1rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HARVEST CALCULATOR ===== -->
+  <div class="panel-section" id="panel-harvest">
+    <div class="card">
+      <div class="card-title" id="lbl-harvest-title">Harvest Yield Calculator</div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-h-pond-area">Pond Area (m²)</label>
+          <input type="number" id="hPondArea" placeholder="e.g. 1000" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-h-stocked">Number Stocked</label>
+          <input type="number" id="hStocked" placeholder="e.g. 60000" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-h-survival">Survival Rate (%)</label>
+          <input type="number" id="hSurvival" placeholder="e.g. 80" min="0" max="100" value="80">
+        </div>
+        <div class="field">
+          <label id="lbl-h-abw">Average Body Weight at Harvest (g)</label>
+          <input type="number" id="hAbw" placeholder="e.g. 20" step="0.5" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-h-price">Selling Price (per kg)</label>
+          <input type="number" id="hPrice" placeholder="e.g. 18" step="0.5" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-h-size-grade">Size Grade Target</label>
+          <select id="hSizeGrade">
+            <option value="U8">U8 (≤8 pcs/kg)</option>
+            <option value="U10">U10 (≤10 pcs/kg)</option>
+            <option value="U15">U15 (≤15 pcs/kg)</option>
+            <option value="U20" selected>U20 (≤20 pcs/kg)</option>
+            <option value="U30">U30 (≤30 pcs/kg)</option>
+            <option value="U40">U40 (≤40 pcs/kg)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcHarvest()" id="btn-calc-harvest">Calculate Harvest / Kira Tuaian</button>
+    </div>
+
+    <div class="results" id="harvest-results">
+      <div class="card">
+        <div class="card-title" id="lbl-harvest-results">Harvest Projection</div>
+        <div class="result-grid">
+          <div class="result-item result-highlight">
+            <div class="result-label" id="rl-total-yield">Total Yield</div>
+            <div class="result-value" id="rv-total-yield">—</div>
+            <div class="result-unit">kg</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-gross-revenue">Gross Revenue</div>
+            <div class="result-value" id="rv-gross-revenue">—</div>
+            <div class="result-unit">RM</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-productivity">Productivity</div>
+            <div class="result-value" id="rv-productivity">—</div>
+            <div class="result-unit">kg/m²</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-size-check">Size Grade Check</div>
+            <div class="result-value" id="rv-size-check" style="font-size:0.95rem;">—</div>
+            <div class="result-unit" id="ru-size-check">pcs/kg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFIT CALCULATOR ===== -->
+  <div class="panel-section" id="panel-profit">
+    <div class="card">
+      <div class="card-title" id="lbl-profit-title">Profit & Loss Calculator</div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-p-revenue">Total Revenue (RM)</label>
+          <input type="number" id="pRevenue" placeholder="e.g. 50000" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-p-seed-cost">Seed/PL Cost (RM)</label>
+          <input type="number" id="pSeedCost" placeholder="e.g. 3000" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-p-feed-cost">Feed Cost (RM)</label>
+          <input type="number" id="pFeedCost" placeholder="e.g. 20000" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-p-labor">Labor Cost (RM)</label>
+          <input type="number" id="pLabor" placeholder="e.g. 5000" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-p-energy">Energy/Electricity (RM)</label>
+          <input type="number" id="pEnergy" placeholder="e.g. 3000" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-p-chemical">Chemicals/Probiotics (RM)</label>
+          <input type="number" id="pChemical" placeholder="e.g. 2000" min="0">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label id="lbl-p-other">Other Costs (RM)</label>
+          <input type="number" id="pOther" placeholder="e.g. 1000" min="0">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calcProfit()" id="btn-calc-profit">Calculate Profit / Kira Keuntungan</button>
+    </div>
+
+    <div class="results" id="profit-results">
+      <div class="card">
+        <div class="card-title" id="lbl-profit-results">Profit & Loss Summary</div>
+        <div class="result-grid">
+          <div class="result-item">
+            <div class="result-label" id="rl-total-cost">Total Cost</div>
+            <div class="result-value" id="rv-total-cost" style="color:var(--coral)">—</div>
+            <div class="result-unit">RM</div>
+          </div>
+          <div class="result-item result-highlight">
+            <div class="result-label" id="rl-net-profit">Net Profit</div>
+            <div class="result-value" id="rv-net-profit">—</div>
+            <div class="result-unit">RM</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-profit-margin">Profit Margin</div>
+            <div class="result-value" id="rv-profit-margin">—</div>
+            <div class="result-unit">%</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="rl-roi">ROI</div>
+            <div class="result-value" id="rv-roi">—</div>
+            <div class="result-unit">%</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title" id="lbl-cost-breakdown">Cost Breakdown</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th id="th-cost-item">Item</th>
+              <th id="th-cost-amount">Amount (RM)</th>
+              <th id="th-cost-pct">% of Total</th>
+            </tr>
+          </thead>
+          <tbody id="cost-breakdown-body"></tbody>
+        </table>
+        <div class="info-box" id="profit-advice" style="margin-top:1rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POND RECORD ===== -->
+  <div class="panel-section" id="panel-record">
+
+    <!-- Entry Form -->
+    <div class="card">
+      <div class="card-title" id="lbl-record-title">Pond Record Entry</div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-r-pond-name">Pond Name / No.</label>
+          <input type="text" id="rPondName" placeholder="e.g. Kolam A1">
+        </div>
+        <div class="field">
+          <label id="lbl-r-date">Date / Tarikh</label>
+          <input type="date" id="rDate">
+        </div>
+      </div>
+      <div class="form-row triple">
+        <div class="field">
+          <label id="lbl-r-do">DO (mg/L)</label>
+          <input type="number" id="rDo" placeholder="e.g. 6.5" step="0.1" min="0">
+        </div>
+        <div class="field">
+          <label>pH</label>
+          <input type="number" id="rPh" placeholder="e.g. 7.8" step="0.1" min="0" max="14">
+        </div>
+        <div class="field">
+          <label id="lbl-r-temp">Temp (°C)</label>
+          <input type="number" id="rTemp" placeholder="e.g. 29" step="0.5">
+        </div>
+      </div>
+      <div class="form-row triple">
+        <div class="field">
+          <label id="lbl-r-sal">Salinity (ppt)</label>
+          <input type="number" id="rSal" placeholder="e.g. 15" step="0.5" min="0">
+        </div>
+        <div class="field">
+          <label>Ammonia (mg/L)</label>
+          <input type="number" id="rAmmonia" placeholder="e.g. 0.05" step="0.01" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-r-doc">DOC (day)</label>
+          <input type="number" id="rDoc" placeholder="e.g. 45" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-r-abw">ABW (g)</label>
+          <input type="number" id="rAbw" placeholder="e.g. 8.5" step="0.1" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-r-feed-given">Feed Given Today (kg)</label>
+          <input type="number" id="rFeedGiven" placeholder="e.g. 25" step="0.5" min="0">
+        </div>
+      </div>
+      <!-- Withdrawal Section -->
+      <div class="divider"></div>
+      <div class="card-title" id="lbl-r-withdrawal-section" style="margin-bottom:0.8rem;">🧺 Pengeluaran / Withdrawal</div>
+      <div class="form-row triple">
+        <div class="field">
+          <label id="lbl-r-withdrawal-type">Jenis / Type</label>
+          <select id="rWithdrawalType">
+            <option value="">— Tiada / None —</option>
+            <option value="harvest">Tuaian / Harvest</option>
+            <option value="sampling">Sampling</option>
+            <option value="partial">Partial Harvest</option>
+            <option value="mortality">Kematian / Mortality</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="lbl-r-withdrawal-qty">Bilangan Dikeluarkan (ekor)</label>
+          <input type="number" id="rWithdrawalQty" placeholder="e.g. 5000" min="0">
+        </div>
+        <div class="field">
+          <label id="lbl-r-withdrawal-kg">Berat Dikeluarkan (kg)</label>
+          <input type="number" id="rWithdrawalKg" placeholder="e.g. 50" step="0.1" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label id="lbl-r-stocked-init">Jumlah Asal Ditebar (ekor)</label>
+          <input type="number" id="rStockedInit" placeholder="e.g. 60000" min="0">
+          <div class="unit-label" id="lbl-r-stocked-hint">Isi sekali sahaja — diingat per kolam</div>
+        </div>
+        <div class="field">
+          <label id="lbl-r-sell-price">Harga Jualan (RM/kg)</label>
+          <input type="number" id="rSellPrice" placeholder="e.g. 18.00" step="0.50" min="0">
+        </div>
+      </div>
+
+      <div class="form-row single">
+        <div class="field">
+          <label id="lbl-r-notes">Notes / Catatan</label>
+          <input type="text" id="rNotes" placeholder="e.g. Hujan lebat, kurang aerasi...">
+        </div>
+      </div>
+      <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveRecord()" id="btn-save-record" style="flex:1; margin-top:0.5rem;">💾 Save Record / Simpan Rekod</button>
+        <button class="btn btn-reset" onclick="clearRecordForm()" id="btn-clear-record" style="margin-top:0.5rem;">🗑 Clear</button>
+      </div>
+    </div>
+
+    <!-- Per-Pond Stock Status -->
+    <div class="card" id="pond-stock-card" style="display:none">
+      <div class="card-title" id="lbl-pond-stock-title">🐠 Baki Stok Per Kolam / Remaining Stock Per Pond</div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" style="min-width:600px;">
+          <thead>
+            <tr>
+              <th id="th-ps-pond">Kolam</th>
+              <th id="th-ps-init">Asal Ditebar</th>
+              <th id="th-ps-withdrawn">Dikeluarkan</th>
+              <th id="th-ps-remaining">Baki (est.)</th>
+              <th id="th-ps-survival">SR (%)</th>
+              <th id="th-ps-total-kg">Jumlah Keluaran (kg)</th>
+              <th id="th-ps-revenue">Hasil Jualan (RM)</th>
+            </tr>
+          </thead>
+          <tbody id="pond-stock-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Filter & Summary -->
+    <div class="card" id="record-summary-card" style="display:none">
+      <div class="card-title" id="lbl-record-summary">Pond Summary</div>
+      <div class="result-grid" id="record-summary-grid"></div>
+    </div>
+
+    <!-- Records List -->
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <div class="card-title" style="margin-bottom:0" id="lbl-record-list">All Records</div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="filterPond" placeholder="Filter kolam..." oninput="renderRecords()" style="width:130px; padding:0.4rem 0.7rem; font-size:0.8rem;">
+          <button class="btn btn-reset" onclick="exportCSV()" id="btn-export" style="margin-top:0; border-color:rgba(72,202,228,0.4); color:var(--aqua);">⬇ Export CSV</button>
+          <button class="btn btn-reset" onclick="clearAllRecords()" id="btn-clear-all" style="margin-top:0;">🗑 Clear All</button>
+        </div>
+      </div>
+      <div id="record-empty" class="info-box" style="display:none; text-align:center;">
+        📋 <span id="lbl-no-records">No records yet. Add your first pond entry above!</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="record-table" style="display:none; min-width:700px;">
+          <thead>
+            <tr>
+              <th id="th-r-pond">Pond</th>
+              <th id="th-r-date">Date</th>
+              <th id="th-r-doc">DOC</th>
+              <th id="th-r-do">DO</th>
+              <th id="th-r-ph">pH</th>
+              <th id="th-r-temp">Temp</th>
+              <th id="th-r-abw">ABW</th>
+              <th id="th-r-feed">Feed</th>
+              <th id="th-r-withdrawal">Pengeluaran</th>
+              <th id="th-r-remaining">Baki</th>
+              <th id="th-r-notes">Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="record-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <footer id="footer-text">🦐 Shrimp Calculator — Aquaculture Management Tool | © 2025</footer>
+</div>
+
+<script>
+// ===== LANGUAGE SYSTEM =====
+let lang = 'en';
+
+const T = {
+  en: {
+    mainTitle: 'Shrimp Calculator',
+    mainSubtitle: 'Aquaculture & Farm Management Tool',
+    tabStock: '🐠 Stocking',
+    tabFeed: '🌾 Feed',
+    tabWater: '💧 Water',
+    tabHarvest: '⚖️ Harvest',
+    tabProfit: '💰 Profit',
+
+    // Stocking
+    'lbl-stock-title': 'Stocking Density Calculator',
+    'lbl-pond-area': 'Pond Area',
+    'lbl-area-unit': 'm² (square meters)',
+    'lbl-density': 'Stocking Density',
+    'lbl-density-range-mid': '100',
+    'lbl-survival': 'Expected Survival Rate (%)',
+    'lbl-cycle-days': 'Culture Duration (days)',
+    'btn-calc-stock': 'Calculate Stocking',
+    'lbl-stock-results': 'Stocking Results',
+    'rl-total-seed': 'Total Seed Required',
+    'ru-total-seed': 'postlarvae (PL)',
+    'rl-expected-harvest': 'Expected Harvest',
+    'ru-expected-harvest': 'animals',
+    'rl-density-class': 'Density Class',
+    'ru-density-class': 'category',
+
+    // Feed
+    'lbl-feed-title': 'Daily Feed Requirement',
+    'lbl-shrimp-count': 'Number of Shrimp',
+    'lbl-avg-weight': 'Average Body Weight (g)',
+    'lbl-fcr': 'Feed Conversion Ratio (FCR)',
+    'lbl-feeding-rate': 'Feeding Rate (%BW/day)',
+    'lbl-feed-price': 'Feed Price (per kg, RM)',
+    'lbl-culture-days': 'Days in Culture',
+    'btn-calc-feed': 'Calculate Feed',
+    'lbl-feed-results': 'Feed Results',
+    'rl-daily-feed': 'Daily Feed',
+    'rl-total-feed': 'Total Feed Needed',
+    'rl-feed-cost': 'Total Feed Cost',
+    'ru-feed-cost': 'RM',
+    'lbl-feed-schedule': 'Recommended Feeding Schedule',
+    'th-week': 'Week', 'th-abw': 'ABW (g)', 'th-feed-rate': 'Feed Rate', 'th-daily-kg': 'Daily (kg)',
+
+    // Water
+    'lbl-water-title': 'Water Quality Checker',
+    'lbl-do': 'Dissolved Oxygen (DO)',
+    'lbl-salinity': 'Salinity',
+    'lbl-temp': 'Temperature',
+    'btn-calc-water': 'Check Quality',
+    'lbl-water-results': 'Water Quality Status',
+    'th-param': 'Parameter', 'th-value': 'Your Value', 'th-optimal': 'Optimal Range', 'th-status': 'Status',
+
+    // Harvest
+    'lbl-harvest-title': 'Harvest Yield Calculator',
+    'lbl-h-pond-area': 'Pond Area (m²)',
+    'lbl-h-stocked': 'Number Stocked',
+    'lbl-h-survival': 'Survival Rate (%)',
+    'lbl-h-abw': 'Average Body Weight at Harvest (g)',
+    'lbl-h-price': 'Selling Price (per kg, RM)',
+    'lbl-h-size-grade': 'Size Grade Target',
+    'btn-calc-harvest': 'Calculate Harvest',
+    'lbl-harvest-results': 'Harvest Projection',
+    'rl-total-yield': 'Total Yield', 'rl-gross-revenue': 'Gross Revenue',
+    'rl-productivity': 'Productivity', 'rl-size-check': 'Size Grade Check',
+    'ru-size-check': 'pcs/kg',
+
+    // Profit
+    'lbl-profit-title': 'Profit & Loss Calculator',
+    'lbl-p-revenue': 'Total Revenue (RM)',
+    'lbl-p-seed-cost': 'Seed/PL Cost (RM)',
+    'lbl-p-feed-cost': 'Feed Cost (RM)',
+    'lbl-p-labor': 'Labor Cost (RM)',
+    'lbl-p-energy': 'Energy/Electricity (RM)',
+    'lbl-p-chemical': 'Chemicals/Probiotics (RM)',
+    'lbl-p-other': 'Other Costs (RM)',
+    'btn-calc-profit': 'Calculate Profit',
+    'lbl-profit-results': 'Profit & Loss Summary',
+    'rl-total-cost': 'Total Cost', 'rl-net-profit': 'Net Profit',
+    'rl-profit-margin': 'Profit Margin', 'rl-roi': 'ROI',
+    'lbl-cost-breakdown': 'Cost Breakdown',
+    'th-cost-item': 'Item', 'th-cost-amount': 'Amount (RM)', 'th-cost-pct': '% of Total',
+
+    // Stock advice
+    stockLow: '✅ Low density (≤50/m²): Suitable for extensive/semi-intensive culture. Lower risk, lower cost, good for beginners.',
+    stockMed: '⚠️ Medium density (51–100/m²): Standard intensive culture. Good balance of yield and management effort.',
+    stockHigh: '🔴 High density (>100/m²): Super-intensive culture. Requires excellent aeration, water exchange, and biosecurity. High reward, high risk.',
+
+    // Water advice
+    waterGood: '✅ All parameters are within optimal range. Your water quality is excellent for shrimp culture!',
+    waterWarn: (p) => `⚠️ Parameter(s) out of range: ${p}. Monitor closely and take corrective action.`,
+
+    // Profit advice
+    profitGood: '✅ Profitable cycle! ROI is healthy. Consider reinvesting in pond infrastructure or scaling up.',
+    profitBreak: '⚠️ Near break-even. Review feed costs and survival rate to improve margins.',
+    profitLoss: '🔴 Operating at a loss. Review mortality, feed FCR, and selling price to identify improvement areas.',
+
+    densityPerM2: '/m²',
+    gradeMet: '✅ Grade Met',
+    gradeNotMet: '⚠️ Below Grade',
+    footer: '🦐 Shrimp Calculator — Aquaculture Management Tool | © 2025',
+
+    costItems: ['Seed / PL', 'Feed', 'Labor', 'Energy', 'Chemicals', 'Other'],
+    statusGood: 'Good', statusWarn: 'Warning', statusBad: 'Critical',
+    waterParams: {
+      do: { name: 'Dissolved Oxygen', unit: 'mg/L', opt: '5–8' },
+      ph: { name: 'pH', unit: '', opt: '7.5–8.5' },
+      sal: { name: 'Salinity', unit: 'ppt', opt: '10–30' },
+      temp: { name: 'Temperature', unit: '°C', opt: '26–32' },
+      ammonia: { name: 'Ammonia (NH₃)', unit: 'mg/L', opt: '<0.1' },
+      nitrite: { name: 'Nitrite (NO₂⁻)', unit: 'mg/L', opt: '<0.1' },
+    },
+    // Record tab
+    tabRecord: '📋 Records',
+    'lbl-record-title': 'Pond Record Entry',
+    'lbl-r-pond-name': 'Pond Name / No.',
+    'lbl-r-date': 'Date',
+    'lbl-r-do': 'DO (mg/L)',
+    'lbl-r-temp': 'Temp (°C)',
+    'lbl-r-sal': 'Salinity (ppt)',
+    'lbl-r-doc': 'DOC (day)',
+    'lbl-r-abw': 'ABW (g)',
+    'lbl-r-feed-given': 'Feed Given Today (kg)',
+    'lbl-r-notes': 'Notes',
+    'btn-save-record': '💾 Save Record',
+    'btn-clear-record': '🗑 Clear',
+    'lbl-record-summary': 'Pond Summary',
+    'lbl-record-list': 'All Records',
+    'lbl-no-records': 'No records yet. Add your first pond entry above!',
+    'btn-export': '⬇ Export CSV',
+    'btn-clear-all': '🗑 Clear All',
+    'th-r-pond': 'Pond', 'th-r-date': 'Date', 'th-r-doc': 'DOC',
+    'th-r-do': 'DO', 'th-r-ph': 'pH', 'th-r-temp': 'Temp',
+    'th-r-abw': 'ABW', 'th-r-feed': 'Feed (kg)', 'th-r-notes': 'Notes',
+    recordSaved: '✅ Record saved!',
+    recordDeleted: 'Record deleted.',
+    confirmClearAll: 'Delete ALL records? This cannot be undone.',
+    summaryPonds: 'Ponds Tracked',
+    summaryEntries: 'Total Entries',
+    summaryAvgDO: 'Avg DO',
+    summaryAvgABW: 'Avg ABW',
+    'lbl-r-withdrawal-section': '🧺 Withdrawal',
+    'lbl-r-withdrawal-type': 'Type',
+    'lbl-r-withdrawal-qty': 'Qty Withdrawn (pcs)',
+    'lbl-r-withdrawal-kg': 'Weight Withdrawn (kg)',
+    'lbl-r-stocked-init': 'Initial Stocked (pcs)',
+    'lbl-r-stocked-hint': 'Enter once — remembered per pond',
+    'lbl-r-sell-price': 'Selling Price (RM/kg)',
+    'lbl-pond-stock-title': '🐠 Remaining Stock Per Pond',
+    'th-ps-pond': 'Pond', 'th-ps-init': 'Initial Stock',
+    'th-ps-withdrawn': 'Withdrawn', 'th-ps-remaining': 'Remaining (est.)',
+    'th-ps-survival': 'SR (%)', 'th-ps-total-kg': 'Total Out (kg)',
+    'th-ps-revenue': 'Revenue (RM)',
+    'th-r-withdrawal': 'Withdrawal', 'th-r-remaining': 'Remaining',
+  },
+  ms: {
+    mainTitle: 'Kalkulator Udang',
+    mainSubtitle: 'Alat Pengurusan Akuakultur & Ladang',
+    tabStock: '🐠 Penebaran',
+    tabFeed: '🌾 Makanan',
+    tabWater: '💧 Air',
+    tabHarvest: '⚖️ Tuaian',
+    tabProfit: '💰 Keuntungan',
+
+    // Stocking
+    'lbl-stock-title': 'Kalkulator Ketumpatan Penebaran',
+    'lbl-pond-area': 'Keluasan Kolam',
+    'lbl-area-unit': 'm² (meter persegi)',
+    'lbl-density': 'Ketumpatan Penebaran',
+    'lbl-density-range-mid': '100',
+    'lbl-survival': 'Kadar Kemandirian Jangkaan (%)',
+    'lbl-cycle-days': 'Tempoh Pemeliharaan (hari)',
+    'btn-calc-stock': 'Kira Penebaran',
+    'lbl-stock-results': 'Keputusan Penebaran',
+    'rl-total-seed': 'Jumlah Benih Diperlukan',
+    'ru-total-seed': 'postlarva (PL)',
+    'rl-expected-harvest': 'Jangkaan Tuaian',
+    'ru-expected-harvest': 'ekor',
+    'rl-density-class': 'Kelas Ketumpatan',
+    'ru-density-class': 'kategori',
+
+    // Feed
+    'lbl-feed-title': 'Keperluan Makanan Harian',
+    'lbl-shrimp-count': 'Bilangan Udang',
+    'lbl-avg-weight': 'Berat Badan Purata (g)',
+    'lbl-fcr': 'Nisbah Penukaran Makanan (FCR)',
+    'lbl-feeding-rate': 'Kadar Pemberian Makanan (%BW/hari)',
+    'lbl-feed-price': 'Harga Makanan (per kg, RM)',
+    'lbl-culture-days': 'Hari dalam Pemeliharaan',
+    'btn-calc-feed': 'Kira Makanan',
+    'lbl-feed-results': 'Keputusan Makanan',
+    'rl-daily-feed': 'Makanan Harian',
+    'rl-total-feed': 'Jumlah Makanan Diperlukan',
+    'rl-feed-cost': 'Kos Makanan Keseluruhan',
+    'ru-feed-cost': 'RM',
+    'lbl-feed-schedule': 'Jadual Pemberian Makanan Yang Disyorkan',
+    'th-week': 'Minggu', 'th-abw': 'BBP (g)', 'th-feed-rate': 'Kadar Makanan', 'th-daily-kg': 'Harian (kg)',
+
+    // Water
+    'lbl-water-title': 'Pemeriksa Kualiti Air',
+    'lbl-do': 'Oksigen Terlarut (DO)',
+    'lbl-salinity': 'Saliniti',
+    'lbl-temp': 'Suhu',
+    'btn-calc-water': 'Semak Kualiti',
+    'lbl-water-results': 'Status Kualiti Air',
+    'th-param': 'Parameter', 'th-value': 'Nilai Anda', 'th-optimal': 'Julat Optimum', 'th-status': 'Status',
+
+    // Harvest
+    'lbl-harvest-title': 'Kalkulator Hasil Tuaian',
+    'lbl-h-pond-area': 'Keluasan Kolam (m²)',
+    'lbl-h-stocked': 'Bilangan Ditebar',
+    'lbl-h-survival': 'Kadar Kemandirian (%)',
+    'lbl-h-abw': 'Berat Badan Purata Semasa Tuaian (g)',
+    'lbl-h-price': 'Harga Jualan (per kg, RM)',
+    'lbl-h-size-grade': 'Sasaran Gred Saiz',
+    'btn-calc-harvest': 'Kira Tuaian',
+    'lbl-harvest-results': 'Unjuran Tuaian',
+    'rl-total-yield': 'Jumlah Hasil', 'rl-gross-revenue': 'Pendapatan Kasar',
+    'rl-productivity': 'Produktiviti', 'rl-size-check': 'Semakan Gred Saiz',
+    'ru-size-check': 'ekor/kg',
+
+    // Profit
+    'lbl-profit-title': 'Kalkulator Untung & Rugi',
+    'lbl-p-revenue': 'Jumlah Pendapatan (RM)',
+    'lbl-p-seed-cost': 'Kos Benih/PL (RM)',
+    'lbl-p-feed-cost': 'Kos Makanan (RM)',
+    'lbl-p-labor': 'Kos Buruh (RM)',
+    'lbl-p-energy': 'Kos Tenaga/Elektrik (RM)',
+    'lbl-p-chemical': 'Kos Kimia/Probiotik (RM)',
+    'lbl-p-other': 'Kos Lain (RM)',
+    'btn-calc-profit': 'Kira Keuntungan',
+    'lbl-profit-results': 'Ringkasan Untung & Rugi',
+    'rl-total-cost': 'Jumlah Kos', 'rl-net-profit': 'Keuntungan Bersih',
+    'rl-profit-margin': 'Margin Keuntungan', 'rl-roi': 'ROI',
+    'lbl-cost-breakdown': 'Pecahan Kos',
+    'th-cost-item': 'Item', 'th-cost-amount': 'Jumlah (RM)', 'th-cost-pct': '% daripada Jumlah',
+
+    stockLow: '✅ Ketumpatan rendah (≤50/m²): Sesuai untuk kultur meluas/separuh intensif. Risiko rendah, kos rendah, sesuai untuk pemula.',
+    stockMed: '⚠️ Ketumpatan sederhana (51–100/m²): Kultur intensif standard. Keseimbangan hasil dan usaha pengurusan yang baik.',
+    stockHigh: '🔴 Ketumpatan tinggi (>100/m²): Kultur super-intensif. Memerlukan pengudaraan, pertukaran air, dan biosekuriti yang sangat baik. Potensi tinggi, risiko tinggi.',
+
+    waterGood: '✅ Semua parameter dalam julat optimum. Kualiti air anda sangat baik untuk pemeliharaan udang!',
+    waterWarn: (p) => `⚠️ Parameter di luar julat: ${p}. Pantau dengan teliti dan ambil tindakan pembetulan.`,
+
+    profitGood: '✅ Kitaran menguntungkan! ROI sihat. Pertimbangkan untuk melabur semula dalam infrastruktur kolam atau mengembangkan operasi.',
+    profitBreak: '⚠️ Hampir mencapai titik pulang modal. Semak kos makanan dan kadar kemandirian untuk meningkatkan margin.',
+    profitLoss: '🔴 Beroperasi dalam kerugian. Semak kadar kematian, FCR makanan, dan harga jualan untuk mengenal pasti kawasan penambahbaikan.',
+
+    densityPerM2: '/m²',
+    gradeMet: '✅ Gred Dicapai',
+    gradeNotMet: '⚠️ Di Bawah Gred',
+    footer: '🦐 Kalkulator Udang — Alat Pengurusan Akuakultur | © 2025',
+
+    costItems: ['Benih / PL', 'Makanan', 'Buruh', 'Tenaga', 'Kimia', 'Lain-lain'],
+    statusGood: 'Baik', statusWarn: 'Amaran', statusBad: 'Kritikal',
+    waterParams: {
+      do: { name: 'Oksigen Terlarut', unit: 'mg/L', opt: '5–8' },
+      ph: { name: 'pH', unit: '', opt: '7.5–8.5' },
+      sal: { name: 'Saliniti', unit: 'ppt', opt: '10–30' },
+      temp: { name: 'Suhu', unit: '°C', opt: '26–32' },
+      ammonia: { name: 'Ammonia (NH₃)', unit: 'mg/L', opt: '<0.1' },
+      nitrite: { name: 'Nitrit (NO₂⁻)', unit: 'mg/L', opt: '<0.1' },
+    },
+    // Record tab
+    tabRecord: '📋 Rekod',
+    'lbl-record-title': 'Kemasukan Rekod Kolam',
+    'lbl-r-pond-name': 'Nama / No. Kolam',
+    'lbl-r-date': 'Tarikh',
+    'lbl-r-do': 'DO (mg/L)',
+    'lbl-r-temp': 'Suhu (°C)',
+    'lbl-r-sal': 'Saliniti (ppt)',
+    'lbl-r-doc': 'DOC (hari)',
+    'lbl-r-abw': 'BBP (g)',
+    'lbl-r-feed-given': 'Makanan Diberi Hari Ini (kg)',
+    'lbl-r-notes': 'Catatan',
+    'btn-save-record': '💾 Simpan Rekod',
+    'btn-clear-record': '🗑 Kosongkan',
+    'lbl-record-summary': 'Ringkasan Kolam',
+    'lbl-record-list': 'Semua Rekod',
+    'lbl-no-records': 'Tiada rekod lagi. Tambah entri kolam pertama anda di atas!',
+    'btn-export': '⬇ Eksport CSV',
+    'btn-clear-all': '🗑 Padam Semua',
+    'th-r-pond': 'Kolam', 'th-r-date': 'Tarikh', 'th-r-doc': 'DOC',
+    'th-r-do': 'DO', 'th-r-ph': 'pH', 'th-r-temp': 'Suhu',
+    'th-r-abw': 'BBP', 'th-r-feed': 'Makanan (kg)', 'th-r-notes': 'Catatan',
+    recordSaved: '✅ Rekod disimpan!',
+    recordDeleted: 'Rekod dipadam.',
+    confirmClearAll: 'Padam SEMUA rekod? Tindakan ini tidak boleh dibatalkan.',
+    summaryPonds: 'Kolam Dipantau',
+    summaryEntries: 'Jumlah Entri',
+    summaryAvgDO: 'DO Purata',
+    summaryAvgABW: 'BBP Purata',
+    'lbl-r-withdrawal-section': '🧺 Pengeluaran',
+    'lbl-r-withdrawal-type': 'Jenis',
+    'lbl-r-withdrawal-qty': 'Bilangan Dikeluarkan (ekor)',
+    'lbl-r-withdrawal-kg': 'Berat Dikeluarkan (kg)',
+    'lbl-r-stocked-init': 'Jumlah Asal Ditebar (ekor)',
+    'lbl-r-stocked-hint': 'Isi sekali sahaja — diingat per kolam',
+    'lbl-r-sell-price': 'Harga Jualan (RM/kg)',
+    'lbl-pond-stock-title': '🐠 Baki Stok Per Kolam',
+    'th-ps-pond': 'Kolam', 'th-ps-init': 'Asal Ditebar',
+    'th-ps-withdrawn': 'Dikeluarkan', 'th-ps-remaining': 'Baki (anggaran)',
+    'th-ps-survival': 'SR (%)', 'th-ps-total-kg': 'Jumlah Keluaran (kg)',
+    'th-ps-revenue': 'Hasil Jualan (RM)',
+    'th-r-withdrawal': 'Pengeluaran', 'th-r-remaining': 'Baki',
+  }
+};
+
+function t(key) { return T[lang][key] || T['en'][key] || key; }
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && l === 'en') || (i === 1 && l === 'ms'));
+  });
+  applyTranslations();
+}
+
+function applyTranslations() {
+  const ids = [
+    'mainTitle','mainSubtitle','lbl-stock-title','lbl-pond-area','lbl-area-unit',
+    'lbl-density','lbl-density-range-mid','lbl-survival','lbl-cycle-days',
+    'btn-calc-stock','lbl-stock-results','rl-total-seed','ru-total-seed',
+    'rl-expected-harvest','ru-expected-harvest','rl-density-class','ru-density-class',
+    'lbl-feed-title','lbl-shrimp-count','lbl-avg-weight','lbl-fcr','lbl-feeding-rate',
+    'lbl-feed-price','lbl-culture-days','btn-calc-feed','lbl-feed-results',
+    'rl-daily-feed','rl-total-feed','rl-feed-cost','ru-feed-cost','lbl-feed-schedule',
+    'th-week','th-abw','th-feed-rate','th-daily-kg',
+    'lbl-water-title','lbl-do','lbl-salinity','lbl-temp','btn-calc-water',
+    'lbl-water-results','th-param','th-value','th-optimal','th-status',
+    'lbl-harvest-title','lbl-h-pond-area','lbl-h-stocked','lbl-h-survival',
+    'lbl-h-abw','lbl-h-price','lbl-h-size-grade','btn-calc-harvest',
+    'lbl-harvest-results','rl-total-yield','rl-gross-revenue','rl-productivity',
+    'rl-size-check','ru-size-check',
+    'lbl-profit-title','lbl-p-revenue','lbl-p-seed-cost','lbl-p-feed-cost',
+    'lbl-p-labor','lbl-p-energy','lbl-p-chemical','lbl-p-other',
+    'btn-calc-profit','lbl-profit-results','rl-total-cost','rl-net-profit',
+    'rl-profit-margin','rl-roi','lbl-cost-breakdown',
+    'th-cost-item','th-cost-amount','th-cost-pct','footer-text',
+    'lbl-record-title','lbl-r-pond-name','lbl-r-date','lbl-r-do','lbl-r-temp',
+    'lbl-r-sal','lbl-r-doc','lbl-r-abw','lbl-r-feed-given','lbl-r-notes',
+    'btn-save-record','btn-clear-record','lbl-record-summary','lbl-record-list',
+    'lbl-no-records','btn-export','btn-clear-all',
+    'th-r-pond','th-r-date','th-r-doc','th-r-do','th-r-ph','th-r-temp',
+    'th-r-abw','th-r-feed','th-r-notes',
+    'lbl-r-withdrawal-section','lbl-r-withdrawal-type','lbl-r-withdrawal-qty',
+    'lbl-r-withdrawal-kg','lbl-r-stocked-init','lbl-r-stocked-hint','lbl-r-sell-price',
+    'lbl-pond-stock-title','th-ps-pond','th-ps-init','th-ps-withdrawn',
+    'th-ps-remaining','th-ps-survival','th-ps-total-kg','th-ps-revenue',
+    'th-r-withdrawal','th-r-remaining'
+  ];
+
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && T[lang][id]) el.textContent = T[lang][id];
+  });
+
+  // Update tabs
+  document.getElementById('tab-stock').textContent = T[lang].tabStock;
+  document.getElementById('tab-feed').textContent = T[lang].tabFeed;
+  document.getElementById('tab-water').textContent = T[lang].tabWater;
+  document.getElementById('tab-harvest').textContent = T[lang].tabHarvest;
+  document.getElementById('tab-profit').textContent = T[lang].tabProfit;
+  document.getElementById('tab-record').textContent = T[lang].tabRecord;
+
+  updateDensityDisplay();
+  renderRecords();
+  renderSummary();
+  renderPondStock();
+}
+
+// ===== TABS =====
+let currentTab = 'stock';
+function setTab(tab) {
+  document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  currentTab = tab;
+}
+
+// ===== DENSITY DISPLAY =====
+function updateDensityDisplay() {
+  const v = document.getElementById('densityRange').value;
+  document.getElementById('densityDisplay').textContent = v + ' ' + t('densityPerM2');
+}
+
+// ===== STOCKING CALCULATOR =====
+function calcStock() {
+  const area = parseFloat(document.getElementById('pondArea').value);
+  const density = parseFloat(document.getElementById('densityRange').value);
+  const survival = parseFloat(document.getElementById('survivalRate').value) / 100;
+  const days = parseInt(document.getElementById('cycleDays').value);
+
+  if (!area || !density || !survival || !days) return alert('Please fill all fields / Sila isi semua medan');
+
+  const totalSeed = Math.round(area * density);
+  const expectedHarvest = Math.round(totalSeed * survival);
+  let densityClass, classText, advice;
+
+  if (density <= 50) {
+    densityClass = 'Low / Rendah';
+    advice = t('stockLow');
+  } else if (density <= 100) {
+    densityClass = 'Medium / Sederhana';
+    advice = t('stockMed');
+  } else {
+    densityClass = 'High / Tinggi';
+    advice = t('stockHigh');
+  }
+
+  document.getElementById('rv-total-seed').textContent = totalSeed.toLocaleString();
+  document.getElementById('rv-expected-harvest').textContent = expectedHarvest.toLocaleString();
+  document.getElementById('rv-density-class').textContent = densityClass;
+  document.getElementById('stock-advice').textContent = advice;
+  document.getElementById('stock-results').classList.add('show');
+}
+
+// ===== FEED CALCULATOR =====
+function calcFeed() {
+  const count = parseFloat(document.getElementById('shrimpCount').value);
+  const abw = parseFloat(document.getElementById('avgWeight').value);
+  const fcr = parseFloat(document.getElementById('fcr').value);
+  const feedRate = parseFloat(document.getElementById('feedingRate').value) / 100;
+  const price = parseFloat(document.getElementById('feedPrice').value) || 0;
+  const days = parseInt(document.getElementById('cultureDays').value) || 1;
+
+  if (!count || !abw || !fcr) return alert('Please fill required fields / Sila isi medan yang diperlukan');
+
+  const biomass = (count * abw) / 1000; // kg
+  const dailyFeed = biomass * feedRate;
+  const totalFeed = dailyFeed * days;
+  const totalCost = totalFeed * price;
+
+  document.getElementById('rv-daily-feed').textContent = dailyFeed.toFixed(1);
+  document.getElementById('rv-total-feed').textContent = totalFeed.toFixed(0);
+  document.getElementById('rv-feed-cost').textContent = totalCost > 0 ? 'RM ' + totalCost.toFixed(2) : '—';
+
+  // Generate schedule
+  const tbody = document.getElementById('feed-schedule-body');
+  tbody.innerHTML = '';
+  const stages = [
+    { week: 1, abw: 0.5, rate: 0.12 }, { week: 2, abw: 1.0, rate: 0.10 },
+    { week: 3, abw: 2.0, rate: 0.09 }, { week: 4, abw: 3.5, rate: 0.08 },
+    { week: 5, abw: 5.0, rate: 0.07 }, { week: 6, abw: 7.0, rate: 0.06 },
+    { week: 7, abw: 9.0, rate: 0.055 }, { week: 8, abw: 11.0, rate: 0.05 },
+    { week: 9, abw: 13.5, rate: 0.045 }, { week: 10, abw: 16.0, rate: 0.04 },
+    { week: 11, abw: 18.5, rate: 0.038 }, { week: 12, abw: 21.0, rate: 0.035 },
+  ];
+
+  const weekCount = Math.ceil(days / 7);
+  stages.slice(0, weekCount).forEach(s => {
+    const bio = (count * s.abw) / 1000;
+    const daily = (bio * s.rate).toFixed(1);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.week}</td><td>${s.abw}</td><td>${(s.rate * 100).toFixed(1)}%</td><td>${daily}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('feed-results').classList.add('show');
+}
+
+// ===== WATER QUALITY CALCULATOR =====
+function calcWater() {
+  const vals = {
+    do: parseFloat(document.getElementById('doVal').value),
+    ph: parseFloat(document.getElementById('phVal').value),
+    sal: parseFloat(document.getElementById('salinityVal').value),
+    temp: parseFloat(document.getElementById('tempVal').value),
+    ammonia: parseFloat(document.getElementById('ammoniaVal').value),
+    nitrite: parseFloat(document.getElementById('nitriteVal').value),
+  };
+
+  const ranges = {
+    do: [5, 8], ph: [7.5, 8.5], sal: [10, 30],
+    temp: [26, 32], ammonia: [0, 0.1], nitrite: [0, 0.1]
+  };
+
+  const tbody = document.getElementById('water-table-body');
+  tbody.innerHTML = '';
+  const outOfRange = [];
+  const wp = T[lang].waterParams;
+
+  Object.keys(vals).forEach(key => {
+    const val = vals[key];
+    if (isNaN(val)) return;
+    const [min, max] = ranges[key];
+    const inRange = val >= min && val <= max;
+    const p = wp[key];
+    const status = inRange ? 'good' : (key === 'ammonia' || key === 'nitrite' ? 'bad' : 'warn');
+    const statusText = inRange ? T[lang].statusGood : (status === 'bad' ? T[lang].statusBad : T[lang].statusWarn);
+    const badge = `<span class="badge badge-${inRange ? 'good' : status}">${statusText}</span>`;
+    if (!inRange) outOfRange.push(p.name);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.name}</td><td>${val} ${p.unit}</td><td>${p.opt} ${p.unit}</td><td>${badge}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const adviceEl = document.getElementById('water-advice');
+  if (outOfRange.length === 0) {
+    adviceEl.textContent = T[lang].waterGood;
+  } else {
+    adviceEl.textContent = typeof T[lang].waterWarn === 'function'
+      ? T[lang].waterWarn(outOfRange.join(', '))
+      : T[lang].waterWarn;
+  }
+
+  document.getElementById('water-results').classList.add('show');
+}
+
+// ===== HARVEST CALCULATOR =====
+function calcHarvest() {
+  const area = parseFloat(document.getElementById('hPondArea').value);
+  const stocked = parseFloat(document.getElementById('hStocked').value);
+  const survival = parseFloat(document.getElementById('hSurvival').value) / 100;
+  const abw = parseFloat(document.getElementById('hAbw').value);
+  const price = parseFloat(document.getElementById('hPrice').value) || 0;
+  const grade = document.getElementById('hSizeGrade').value;
+
+  if (!area || !stocked || !survival || !abw) return alert('Please fill required fields / Sila isi medan yang diperlukan');
+
+  const harvested = stocked * survival;
+  const totalKg = (harvested * abw) / 1000;
+  const revenue = totalKg * price;
+  const productivity = totalKg / area;
+
+  const gradeLimits = { U8: 8, U10: 10, U15: 15, U20: 20, U30: 30, U40: 40 };
+  const pcsPerKg = 1000 / abw;
+  const gradeLimit = gradeLimits[grade];
+  const gradeMet = pcsPerKg <= gradeLimit;
+
+  document.getElementById('rv-total-yield').textContent = totalKg.toFixed(0);
+  document.getElementById('rv-gross-revenue').textContent = revenue > 0 ? 'RM ' + revenue.toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) : '—';
+  document.getElementById('rv-productivity').textContent = productivity.toFixed(2);
+  document.getElementById('rv-size-check').textContent = (gradeMet ? T[lang].gradeMet : T[lang].gradeNotMet) + '\n' + pcsPerKg.toFixed(1) + ' pcs/kg';
+  document.getElementById('harvest-results').classList.add('show');
+}
+
+// ===== PROFIT CALCULATOR =====
+function calcProfit() {
+  const revenue = parseFloat(document.getElementById('pRevenue').value) || 0;
+  const costs = [
+    parseFloat(document.getElementById('pSeedCost').value) || 0,
+    parseFloat(document.getElementById('pFeedCost').value) || 0,
+    parseFloat(document.getElementById('pLabor').value) || 0,
+    parseFloat(document.getElementById('pEnergy').value) || 0,
+    parseFloat(document.getElementById('pChemical').value) || 0,
+    parseFloat(document.getElementById('pOther').value) || 0,
+  ];
+
+  const totalCost = costs.reduce((a, b) => a + b, 0);
+  const netProfit = revenue - totalCost;
+  const margin = revenue > 0 ? (netProfit / revenue * 100) : 0;
+  const roi = totalCost > 0 ? (netProfit / totalCost * 100) : 0;
+
+  document.getElementById('rv-total-cost').textContent = 'RM ' + totalCost.toFixed(2);
+  const profEl = document.getElementById('rv-net-profit');
+  profEl.textContent = 'RM ' + netProfit.toFixed(2);
+  profEl.style.color = netProfit >= 0 ? 'var(--sand)' : 'var(--coral)';
+  document.getElementById('rv-profit-margin').textContent = margin.toFixed(1) + '%';
+  document.getElementById('rv-roi').textContent = roi.toFixed(1) + '%';
+
+  // Cost breakdown
+  const tbody = document.getElementById('cost-breakdown-body');
+  tbody.innerHTML = '';
+  const items = T[lang].costItems;
+  costs.forEach((c, i) => {
+    if (c === 0) return;
+    const pct = totalCost > 0 ? (c / totalCost * 100).toFixed(1) : '0.0';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${items[i]}</td><td>RM ${c.toFixed(2)}</td><td>${pct}%</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const advice = document.getElementById('profit-advice');
+  if (roi >= 20) advice.textContent = T[lang].profitGood;
+  else if (netProfit >= 0) advice.textContent = T[lang].profitBreak;
+  else advice.textContent = T[lang].profitLoss;
+
+  document.getElementById('profit-results').classList.add('show');
+}
+
+// ===== POND RECORDS =====
+const STORAGE_KEY = 'shrimpPondRecords';
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function saveRecords(recs) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(recs));
+}
+
+function saveRecord() {
+  const pond = document.getElementById('rPondName').value.trim();
+  const date = document.getElementById('rDate').value;
+  if (!pond || !date) return alert(lang === 'ms' ? 'Sila isi Nama Kolam dan Tarikh.' : 'Please fill Pond Name and Date.');
+
+  const rec = {
+    id: Date.now(),
+    pond,
+    date,
+    do: document.getElementById('rDo').value,
+    ph: document.getElementById('rPh').value,
+    temp: document.getElementById('rTemp').value,
+    sal: document.getElementById('rSal').value,
+    ammonia: document.getElementById('rAmmonia').value,
+    doc: document.getElementById('rDoc').value,
+    abw: document.getElementById('rAbw').value,
+    feed: document.getElementById('rFeedGiven').value,
+    notes: document.getElementById('rNotes').value,
+    withdrawalType: document.getElementById('rWithdrawalType').value,
+    withdrawalQty: document.getElementById('rWithdrawalQty').value,
+    withdrawalKg: document.getElementById('rWithdrawalKg').value,
+    stockedInit: document.getElementById('rStockedInit').value,
+    sellPrice: document.getElementById('rSellPrice').value,
+  };
+
+  const recs = getRecords();
+
+  // If user entered stockedInit, save it as the pond's initial stock (overwrite if changed)
+  if (rec.stockedInit) {
+    const initKey = 'shrimpInit_' + pond;
+    localStorage.setItem(initKey, rec.stockedInit);
+  }
+
+  recs.unshift(rec);
+  saveRecords(recs);
+  alert(T[lang].recordSaved);
+  clearRecordForm();
+  renderRecords();
+  renderSummary();
+  renderPondStock();
+}
+
+function clearRecordForm() {
+  ['rPondName','rDate','rDo','rPh','rTemp','rSal','rAmmonia','rDoc','rAbw','rFeedGiven','rNotes',
+   'rWithdrawalQty','rWithdrawalKg','rStockedInit','rSellPrice']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('rWithdrawalType').value = '';
+}
+
+function deleteRecord(id) {
+  const recs = getRecords().filter(r => r.id !== id);
+  saveRecords(recs);
+  renderRecords();
+  renderSummary();
+  renderPondStock();
+}
+
+function clearAllRecords() {
+  if (!confirm(T[lang].confirmClearAll)) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderRecords();
+  renderSummary();
+  renderPondStock();
+}
+
+function doStatus(val) {
+  const v = parseFloat(val);
+  if (isNaN(v)) return '';
+  if (v >= 5 && v <= 8) return '<span class="badge badge-good">' + (lang==='ms'?'Baik':'Good') + '</span>';
+  if (v >= 4) return '<span class="badge badge-warn">' + (lang==='ms'?'Amaran':'Warn') + '</span>';
+  return '<span class="badge badge-bad">' + (lang==='ms'?'Kritikal':'Critical') + '</span>';
+}
+
+function renderRecords() {
+  const filter = (document.getElementById('filterPond')?.value || '').toLowerCase();
+  let recs = getRecords();
+  if (filter) recs = recs.filter(r => r.pond.toLowerCase().includes(filter));
+
+  const emptyEl = document.getElementById('record-empty');
+  const tableEl = document.getElementById('record-table');
+
+  if (recs.length === 0) {
+    emptyEl.style.display = 'block';
+    tableEl.style.display = 'none';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  tableEl.style.display = 'table';
+
+  const tbody = document.getElementById('record-tbody');
+  tbody.innerHTML = '';
+  recs.forEach(r => {
+    const wLabel = r.withdrawalType ? withdrawalLabel(r.withdrawalType) : '—';
+    const wQty = r.withdrawalQty ? parseInt(r.withdrawalQty).toLocaleString() + ' ekor' : '';
+    const wKg = r.withdrawalKg ? parseFloat(r.withdrawalKg).toFixed(1) + ' kg' : '';
+    const wCell = r.withdrawalType
+      ? `<span class="badge badge-warn">${wLabel}</span><br><small>${wQty}${wQty&&wKg?' / ':''}${wKg}</small>`
+      : '—';
+
+    // Calculate running remaining for this pond up to this record
+    const pondRecs = getRecords().filter(x => x.pond === r.pond);
+    const initKey = 'shrimpInit_' + r.pond;
+    const initStored = parseInt(localStorage.getItem(initKey)) || 0;
+    const initFromRecs = pondRecs.reduce((max, x) => x.stockedInit ? Math.max(max, parseInt(x.stockedInit)||0) : max, 0);
+    const initStock = initFromRecs || initStored;
+
+    // sum withdrawals up to and including this record date
+    const recsUpTo = pondRecs.filter(x => x.date <= r.date);
+    const totalWithdrawn = recsUpTo.reduce((sum, x) => sum + (parseInt(x.withdrawalQty)||0), 0);
+    const remaining = initStock > 0 ? initStock - totalWithdrawn : null;
+    const remainingCell = remaining !== null
+      ? `<span style="color:${remaining<0?'var(--coral)':'var(--seafoam)'}">${remaining.toLocaleString()} ekor</span>`
+      : '—';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${r.pond}</strong></td>
+      <td>${r.date}</td>
+      <td>${r.doc || '—'}</td>
+      <td>${r.do ? r.do + ' ' + doStatus(r.do) : '—'}</td>
+      <td>${r.ph || '—'}</td>
+      <td>${r.temp ? r.temp + '°C' : '—'}</td>
+      <td>${r.abw ? r.abw + 'g' : '—'}</td>
+      <td>${r.feed ? r.feed + ' kg' : '—'}</td>
+      <td>${wCell}</td>
+      <td>${remainingCell}</td>
+      <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.notes||''}">${r.notes || '—'}</td>
+      <td><button onclick="deleteRecord(${r.id})" style="background:none;border:none;color:var(--coral);cursor:pointer;font-size:1rem;" title="Delete">🗑</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderSummary() {
+  const recs = getRecords();
+  const card = document.getElementById('record-summary-card');
+  if (recs.length === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  const ponds = [...new Set(recs.map(r => r.pond))].length;
+  const doVals = recs.filter(r => r.do).map(r => parseFloat(r.do)).filter(v => !isNaN(v));
+  const abwVals = recs.filter(r => r.abw).map(r => parseFloat(r.abw)).filter(v => !isNaN(v));
+  const avgDO = doVals.length ? (doVals.reduce((a,b)=>a+b,0)/doVals.length).toFixed(1) : '—';
+  const avgABW = abwVals.length ? (abwVals.reduce((a,b)=>a+b,0)/abwVals.length).toFixed(1) : '—';
+
+  const grid = document.getElementById('record-summary-grid');
+  grid.innerHTML = `
+    <div class="result-item result-highlight">
+      <div class="result-label">${T[lang].summaryPonds}</div>
+      <div class="result-value">${ponds}</div>
+      <div class="result-unit">${lang==='ms'?'kolam':'ponds'}</div>
+    </div>
+    <div class="result-item">
+      <div class="result-label">${T[lang].summaryEntries}</div>
+      <div class="result-value">${recs.length}</div>
+      <div class="result-unit">${lang==='ms'?'entri':'entries'}</div>
+    </div>
+    <div class="result-item">
+      <div class="result-label">${T[lang].summaryAvgDO}</div>
+      <div class="result-value">${avgDO}</div>
+      <div class="result-unit">mg/L</div>
+    </div>
+    <div class="result-item">
+      <div class="result-label">${T[lang].summaryAvgABW}</div>
+      <div class="result-value">${avgABW}</div>
+      <div class="result-unit">g</div>
+    </div>
+  `;
+}
+
+function withdrawalLabel(type) {
+  const labels = {
+    harvest: lang==='ms'?'Tuaian':'Harvest',
+    sampling: 'Sampling',
+    partial: lang==='ms'?'Tuaian Separa':'Partial Harvest',
+    mortality: lang==='ms'?'Kematian':'Mortality',
+  };
+  return labels[type] || type;
+}
+
+function renderPondStock() {
+  const recs = getRecords();
+  const card = document.getElementById('pond-stock-card');
+  if (recs.length === 0) { card.style.display = 'none'; return; }
+
+  // Group by pond
+  const ponds = [...new Set(recs.map(r => r.pond))];
+  const tbody = document.getElementById('pond-stock-tbody');
+  tbody.innerHTML = '';
+  let hasData = false;
+
+  ponds.forEach(pond => {
+    const pondRecs = recs.filter(r => r.pond === pond);
+    const initFromRecs = pondRecs.reduce((max, x) => x.stockedInit ? Math.max(max, parseInt(x.stockedInit)||0) : max, 0);
+    const initKey = 'shrimpInit_' + pond;
+    const initStored = parseInt(localStorage.getItem(initKey)) || 0;
+    const initStock = initFromRecs || initStored;
+
+    const totalWithdrawnQty = pondRecs.reduce((sum, r) => sum + (parseInt(r.withdrawalQty)||0), 0);
+    const totalWithdrawnKg  = pondRecs.reduce((sum, r) => sum + (parseFloat(r.withdrawalKg)||0), 0);
+    const totalRevenue      = pondRecs.reduce((sum, r) => {
+      const kg = parseFloat(r.withdrawalKg)||0;
+      const price = parseFloat(r.sellPrice)||0;
+      return sum + kg * price;
+    }, 0);
+
+    const remaining = initStock > 0 ? initStock - totalWithdrawnQty : null;
+    const sr = initStock > 0 && remaining !== null ? Math.max(0, remaining / initStock * 100).toFixed(1) : '—';
+
+    const remainingColor = remaining === null ? '' : remaining < 0 ? 'color:var(--coral)' : 'color:var(--seafoam)';
+    const srColor = sr === '—' ? '' : parseFloat(sr) >= 70 ? 'color:#00dc96' : parseFloat(sr) >= 50 ? 'color:var(--sand)' : 'color:var(--coral)';
+
+    hasData = true;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${pond}</strong></td>
+      <td>${initStock > 0 ? initStock.toLocaleString() + ' ekor' : '<span style="color:rgba(144,224,239,0.4)">—</span>'}</td>
+      <td>${totalWithdrawnQty > 0 ? totalWithdrawnQty.toLocaleString() + ' ekor<br><small>' + totalWithdrawnKg.toFixed(1) + ' kg</small>' : '—'}</td>
+      <td style="${remainingColor}">${remaining !== null ? remaining.toLocaleString() + ' ekor' : '<span style="color:rgba(144,224,239,0.4)">Tiada data asal</span>'}</td>
+      <td style="${srColor}">${sr !== '—' ? sr + '%' : '—'}</td>
+      <td>${totalWithdrawnKg > 0 ? totalWithdrawnKg.toFixed(1) + ' kg' : '—'}</td>
+      <td>${totalRevenue > 0 ? 'RM ' + totalRevenue.toFixed(2) : '—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  card.style.display = hasData ? 'block' : 'none';
+}
+
+function exportCSV() {
+  const recs = getRecords();
+  if (recs.length === 0) return alert(lang==='ms'?'Tiada rekod untuk dieksport.':'No records to export.');
+  const headers = ['Pond','Date','DOC','DO','pH','Temp','Salinity','Ammonia','ABW','Feed(kg)',
+                   'Withdrawal Type','Withdrawal Qty','Withdrawal Kg','Sell Price(RM/kg)','Notes'];
+  const rows = recs.map(r => [
+    r.pond, r.date, r.doc, r.do, r.ph, r.temp, r.sal, r.ammonia, r.abw, r.feed,
+    r.withdrawalType, r.withdrawalQty, r.withdrawalKg, r.sellPrice, r.notes
+  ].map(v => '"'+(v||'')+'"').join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'pond_records.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Set today's date as default
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('rDate');
+  if (dateEl) dateEl.value = today;
+  renderRecords();
+  renderSummary();
+  renderPondStock();
+});
+
+// ===== BUBBLES =====
+function createBubbles() {
+  const container = document.getElementById('bubbles');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 20 + 6;
+    b.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${Math.random() * 100}%;
+      animation-duration: ${Math.random() * 12 + 8}s;
+      animation-delay: ${Math.random() * 10}s;
+    `;
+    container.appendChild(b);
+  }
+}
+
+createBubbles();
+updateDensityDisplay();
+</script>
+</body>
+</html>
